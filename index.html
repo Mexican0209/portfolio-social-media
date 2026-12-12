@@ -104,7 +104,21 @@ h1{font-size:clamp(32px,5vw,58px);font-weight:450;letter-spacing:-.055em;margin:
 }
 @media(max-width:430px){.scene{height:290px}.suitcase{height:260px}.base{height:155px}.lid{height:122px}.clasp{top:93px;transform:scale(.7)}.lid-brand{top:25px;font-size:8px}.lining-slot h3{font-size:11px}.lining-slot .slot-no{font-size:8px}.slot-count{margin-top:5px}.project-list{grid-template-columns:1fr 1fr}.project-card img{height:80px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
-.scene{display:flex;animation:scene-in .9s both}@keyframes scene-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}@keyframes case-float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -7px;rotate:.35deg}}</style>
+.scene{display:flex;animation:scene-in .9s both}@keyframes scene-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}@keyframes case-float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -7px;rotate:.35deg}}
+#three-stage{position:relative;width:min(100%,900px);height:clamp(330px,48vw,510px);margin:18px auto 0;perspective:1200px;filter:drop-shadow(0 35px 38px #0008)}
+#case-canvas{display:block;width:100%;height:100%;outline:0}
+.three-latch{position:absolute;top:61%;width:9%;height:15%;border:0;background:transparent;cursor:pointer;z-index:3;border-radius:12px}
+.three-latch.left{left:25%}.three-latch.right{right:25%}
+.three-latch span{position:absolute;inset:10% 18%;border-radius:8px;border:1px solid #f4d49b;background:linear-gradient(135deg,#f6d69d,#a9783f 52%,#f0cb8e);box-shadow:0 3px 12px #0009,inset 0 1px 2px #fff9;transition:.3s}
+.three-latch.released span{transform:translateY(-9px) rotateX(38deg);filter:brightness(1.3)}
+.three-latch:focus-visible{outline:2px solid white;outline-offset:3px}
+.three-hint{position:absolute;bottom:2%;left:0;right:0;text-align:center;color:#d9b77f;font-size:9px;letter-spacing:.24em;pointer-events:none}
+.scene.open .three-latch{opacity:0;pointer-events:none;transition:opacity .25s}
+.scene.open .three-hint{opacity:0}
+.instruction{margin-top:8px}
+@media(max-width:700px){#three-stage{height:340px;margin-top:8px}.three-latch{top:60%;width:12%}.three-latch.left{left:20%}.three-latch.right{right:20%}}
+@media(max-width:430px){#three-stage{height:285px}.three-latch{top:59%}}
+</style>
 </head>
 <body>
 <header><div class="brand">Portfolio / Social media</div><div class="header-note">Creative work · 2026</div></header>
@@ -113,25 +127,13 @@ h1{font-size:clamp(32px,5vw,58px);font-weight:450;letter-spacing:-.055em;margin:
 <div class="eyebrow">A personal creative archive</div>
 <h1>Le idee prendono forma.</h1>
 <p class="intro">Ogni progetto ha il suo posto. Sgancia la valigia e scopri cosa contiene.</p>
-<div class="scene" id="scene">
-<div class="scene-shadow"></div>
-<div class="suitcase" id="suitcase">
-<div class="base">
-<div class="interior-lining">
-<div class="lining-slot"><div class="slot-no">01 / SOCIAL</div><div class="slot-icon">◎</div><h3>Social media</h3><p>Strategia, gestione profili e calendari editoriali.</p><div class="slot-count" id="count-social">0 progetti</div></div>
-<div class="lining-slot"><div class="slot-no">02 / BRAND</div><div class="slot-icon">✳</div><h3>Brand identity</h3><p>Loghi, visual identity e materiali grafici.</p><div class="slot-count" id="count-branding">0 progetti</div></div>
-<div class="lining-slot"><div class="slot-no">03 / CONTENT</div><div class="slot-icon">▷</div><h3>Video & content</h3><p>Reel, TikTok, montaggio e storytelling.</p><div class="slot-count" id="count-video">0 progetti</div></div>
-<div class="lining-slot"><div class="slot-no">04 / DATA</div><div class="slot-icon">⌁</div><h3>Risultati</h3><p>Insights, report e crescita dei progetti.</p><div class="slot-count" id="count-analytics">0 progetti</div></div>
-</div>
-<div class="handle"></div>
-</div>
-<div class="lid" id="lid">
-<div class="corner left"></div><div class="corner right"></div><div class="lid-brand">The creative collection</div><div class="lid-face"></div><div class="lid-inner"></div>
-<div class="hinge left"></div><div class="hinge right"></div>
-</div>
-<button class="clasp left" id="clasp-left" aria-label="Sgancia chiusura sinistra"><span class="clasp-plate"></span><span class="clasp-hook"></span></button>
-<button class="clasp right" id="clasp-right" aria-label="Sgancia chiusura destra"><span class="clasp-plate"></span><span class="clasp-hook"></span></button>
-</div>
+<div class="scene visible" id="scene">
+ <div id="three-stage">
+  <canvas id="case-canvas" aria-label="Valigia 3D interattiva"></canvas>
+  <button class="three-latch left" id="clasp-left" aria-label="Sgancia chiusura sinistra"><span></span></button>
+  <button class="three-latch right" id="clasp-right" aria-label="Sgancia chiusura destra"><span></span></button>
+  <div class="three-hint" id="three-hint">SGANCIA LE DUE CHIUSURE</div>
+ </div>
 </div>
 <div class="instruction" id="instruction">Clicca sui due ganci dorati per sganciare la valigia</div>
 <div class="case-actions" id="case-actions"><button class="pill primary" id="add-project">＋ Aggiungi progetto</button><button class="pill" id="close-case">Richiudi la valigia</button></div>
@@ -156,6 +158,80 @@ h1{font-size:clamp(32px,5vw,58px);font-weight:450;letter-spacing:-.055em;margin:
 <div class="modal"><div class="modal-head"><h2 id="detail-title">Progetto</h2><button class="icon-close" type="button" data-close="detail-backdrop">×</button></div><div id="detail-content"></div></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+const originalPhoto = new Image();
+originalPhoto.src = "data:image/webp;base64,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";
+const ready = new Promise((resolve,reject)=>{originalPhoto.onload=resolve;originalPhoto.onerror=reject;});
+function photoTexture(sx,sy,sw,sh){
+ const c=document.createElement('canvas');c.width=1024;c.height=Math.max(128,Math.round(1024*sh/sw));
+ const ctx=c.getContext('2d');ctx.drawImage(originalPhoto,sx,sy,sw,sh,0,0,c.width,c.height);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
+await ready;
+const W=originalPhoto.naturalWidth,H=originalPhoto.naturalHeight;
+const x=W*.115, width=W*.77;
+const lidTex=photoTexture(x,H*.334,width,H*.168);
+const baseTex=photoTexture(x,H*.495,width,H*.19);
+const topTex=photoTexture(x,H*.334,width,H*.065);
+const stage=document.getElementById('three-stage'),canvas=document.getElementById('case-canvas');
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,3.35,12.7);camera.lookAt(0,1.0,0);
+scene.add(new THREE.HemisphereLight(0xffe6c6,0x151b29,2.0));
+const key=new THREE.DirectionalLight(0xffe0b6,3.2);key.position.set(-4,8,7);scene.add(key);
+const rim=new THREE.DirectionalLight(0x9caed4,1.8);rim.position.set(5,4,-5);scene.add(rim);
+const gold=new THREE.MeshStandardMaterial({color:0xc99a55,metalness:.86,roughness:.24});
+const dark=new THREE.MeshStandardMaterial({color:0x101827,metalness:.12,roughness:.62});
+const leather=new THREE.MeshStandardMaterial({color:0x172033,metalness:.08,roughness:.76});
+const inner=new THREE.MeshStandardMaterial({color:0x292d3a,metalness:.08,roughness:.88});
+const photoFrontL=new THREE.MeshStandardMaterial({map:lidTex,roughness:.82,metalness:.04});
+const photoFrontB=new THREE.MeshStandardMaterial({map:baseTex,roughness:.82,metalness:.04});
+const topLeather=new THREE.MeshStandardMaterial({map:topTex,color:0xffffff,roughness:.85});
+const suitcase=new THREE.Group();scene.add(suitcase);
+const widthCase=7.15,depth=2.55,halfH=.78;
+const base=new THREE.Mesh(new THREE.BoxGeometry(widthCase,1.55,depth),[leather,leather,inner,dark,photoFrontB,leather]);
+base.position.y=.79;suitcase.add(base);
+const baseFloor=new THREE.Mesh(new THREE.BoxGeometry(widthCase-.18,.08,depth-.18),inner);baseFloor.position.set(0,1.57,0);suitcase.add(baseFloor);
+const seam=new THREE.Mesh(new THREE.BoxGeometry(widthCase+.025,.045,depth+.025),gold);seam.position.y=1.56;suitcase.add(seam);
+const pivot=new THREE.Group();pivot.position.set(0,1.58,-depth/2+.03);suitcase.add(pivot);
+const lid=new THREE.Mesh(new THREE.BoxGeometry(widthCase,1.5,depth),[leather,leather,topLeather,dark,photoFrontL,leather]);
+lid.position.set(0,.75,depth/2-.03);pivot.add(lid);
+const lidInside=new THREE.Mesh(new THREE.BoxGeometry(widthCase-.16,.045,depth-.16),inner);lidInside.position.set(0,.02,depth/2-.03);pivot.add(lidInside);
+const trim=new THREE.Mesh(new THREE.BoxGeometry(widthCase+.04,.055,depth+.04),gold);trim.position.set(0,.05,depth/2-.03);pivot.add(trim);
+function addBox(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m}
+for(const xPos of [-3.43,3.43]){
+ addBox(suitcase,.18,1.5,.18,gold,xPos,.8,1.28);
+ addBox(pivot,.18,1.42,.18,gold,xPos,.75,1.24);
+}
+for(const xPos of [-1.9,1.9]){
+ const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.48,24),gold);hinge.rotation.z=Math.PI/2;hinge.position.set(xPos,1.57,-1.28);suitcase.add(hinge);
+}
+// Four recessed portfolio compartments, visible only when the lid opens.
+for(let i=0;i<4;i++){
+ const slot=new THREE.Mesh(new THREE.BoxGeometry(1.55,.12,1.75),inner);slot.position.set(-2.48+i*1.65,1.67,.05);suitcase.add(slot);
+ const edge=new THREE.Mesh(new THREE.BoxGeometry(1.58,.025,1.78),gold);edge.position.set(-2.48+i*1.65,1.735,.05);suitcase.add(edge);
+}
+const handleCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-.72,1.03,1.35),new THREE.Vector3(-.72,.64,1.45),new THREE.Vector3(-.48,.5,1.48),new THREE.Vector3(.48,.5,1.48),new THREE.Vector3(.72,.64,1.45),new THREE.Vector3(.72,1.03,1.35)]);
+const handle=new THREE.Mesh(new THREE.TubeGeometry(handleCurve,40,.105,12,false),gold);suitcase.add(handle);
+for(const xPos of [-.72,.72])addBox(suitcase,.28,.22,.12,gold,xPos,1.02,1.35);
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(4.2,64),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.05;shadow.scale.set(1.8,.55,1);scene.add(shadow);
+suitcase.rotation.y=-.055;suitcase.rotation.x=-.025;
+let targetAngle=0,opened=false;
+window.case3d={
+ open(){opened=true;targetAngle=-1.78;},
+ close(){opened=false;targetAngle=0;}
+};
+const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
+new ResizeObserver(resize).observe(stage);resize();
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();pivot.rotation.x+=(targetAngle-pivot.rotation.x)*.075;suitcase.position.y=Math.sin(t*1.1)*.045;suitcase.rotation.y=-.055+Math.sin(t*.45)*.025;renderer.render(scene,camera);}
+animate();
+</script>
+
 <script>
 const $=id=>document.getElementById(id);
 const storageKey='social-portfolio-suitcase-projects-v2';
@@ -169,24 +245,24 @@ function persist(){try{localStorage.setItem(storageKey,JSON.stringify(projects))
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
 function release(side){
  if(isOpen||released[side])return;
- released[side]=true;
- $('clasp-'+side).classList.add('unlatched');
+ released[side]=true;$('clasp-'+side).classList.add('released');
  $('instruction').textContent=released.left&&released.right?'Chiusure sganciate · apertura in corso…':'Perfetto. Ora sgancia anche l’altro gancio.';
- if(released.left&&released.right){setTimeout(openCase,320)}
+ if(released.left&&released.right)setTimeout(openCase,320);
 }
 $('clasp-left').addEventListener('click',()=>release('left'));
 $('clasp-right').addEventListener('click',()=>release('right'));
 function openCase(){
- isOpen=true;$('suitcase').classList.add('case-open');
+ isOpen=true;$('scene').classList.add('open');window.case3d?.open();
  $('instruction').textContent='La valigia è aperta · scegli uno scomparto e aggiungi i tuoi lavori';
  $('case-actions').style.display='flex';$('projects').style.display='block';renderProjects();
 }
 function closeCase(){
  isOpen=false;released={left:false,right:false};
- $('suitcase').classList.remove('case-open');
- $('clasp-left').classList.remove('unlatched');$('clasp-right').classList.remove('unlatched');
+ $('scene').classList.remove('open');window.case3d?.close();
+ $('clasp-left').classList.remove('released');$('clasp-right').classList.remove('released');
  $('instruction').textContent='Clicca sui due ganci dorati per sganciare la valigia';
  $('case-actions').style.display='none';$('projects').style.display='none';
+ $('instruction').textContent='Clicca sui due ganci dorati per sganciare la valigia';
 }
 $('close-case').addEventListener('click',closeCase);
 $('add-project').addEventListener('click',()=>openEditor());
