@@ -375,7 +375,7 @@ cylinder(hingePivot,.075,.075,.035,goldLight,1.62,-.17,D/2-.62,'y');
 const latchMeshes={};
 for(const [side,x] of [['left',-2.55],['right',2.55]]){
  const clasp=new THREE.Group();clasp.position.set(x,1.05,D/2+.075);sceneRoot.add(clasp);
- box(clasp,.54,.16,.075,gold,x*-1,0,0,.045);
+ box(clasp,.54,.16,.075,gold,0,0,0,.045);
  box(clasp,.22,.20,.10,goldLight,0,-.12,.025,.045);
  const lever=new THREE.Group();lever.position.set(0,-.16,.09);clasp.add(lever);
  box(lever,.19,.36,.075,gold,0,-.15,.015,.045);
