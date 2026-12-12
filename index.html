@@ -58,7 +58,7 @@ h1{font-size:clamp(32px,5vw,58px);font-weight:450;letter-spacing:-.055em;margin:
 .lid-inner{position:absolute;inset:8px 10px 5px;background:linear-gradient(145deg,#34313a,#1a1e2b);border:1px solid #a17d51;border-radius:8px;transform:rotateY(180deg) translateZ(-1px);backface-visibility:hidden}
 .lid-inner:after{content:"";position:absolute;inset:12px;border:1px solid #c09b6c55;border-radius:5px}
 .scene-shadow{position:absolute;bottom:-18px;left:9%;right:9%;height:28px;background:#0008;filter:blur(16px);border-radius:50%}
-.instruction{margin:20px auto 0;color:#d8b986;font-size:10px;letter-spacing:.2em;text-transform:uppercase;min-height:15px}
+.instruction{margin:20px auto 0;color:#d8e0e6;font-size:10px;letter-spacing:.2em;text-transform:uppercase;min-height:15px}
 .case-actions{display:none;justify-content:center;gap:10px;margin-top:28px;position:relative;z-index:5}
 .case-open~.case-actions{display:flex}
 .pill{border:1px solid #a9824f;background:#25232a;color:#f2e4cf;border-radius:999px;padding:11px 17px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.2s}
@@ -124,10 +124,10 @@ h1{font-size:clamp(32px,5vw,58px);font-weight:450;letter-spacing:-.055em;margin:
 #case-canvas{display:block;width:100%;height:100%;outline:0}
 .three-latch{position:absolute;top:61%;width:9%;height:15%;border:0;background:transparent;cursor:pointer;z-index:3;border-radius:12px}
 .three-latch.left{left:10.5%}.three-latch.right{right:10.5%}
-.three-latch span{position:absolute;inset:10% 18%;border-radius:8px;border:1px solid #f4d49b;background:linear-gradient(135deg,#f6d69d,#a9783f 52%,#f0cb8e);box-shadow:0 3px 12px #0009,inset 0 1px 2px #fff9;transition:.3s}
+.three-latch span{position:absolute;inset:10% 18%;border-radius:8px;border:1px solid #f3f6f8;background:linear-gradient(135deg,#f7fafc,#8b969f 52%,#e6edf2);box-shadow:0 3px 12px #0009,inset 0 1px 2px #fff9;transition:.3s}
 .three-latch.released span{transform:translateY(-9px) rotateX(38deg);filter:brightness(1.3)}
 .three-latch:focus-visible{outline:2px solid white;outline-offset:3px}
-.three-hint{position:absolute;bottom:2%;left:0;right:0;text-align:center;color:#d9b77f;font-size:9px;letter-spacing:.24em;pointer-events:none}
+.three-hint{position:absolute;bottom:2%;left:0;right:0;text-align:center;color:#d7e0e6;font-size:9px;letter-spacing:.24em;pointer-events:none}
 .scene.open .three-latch{opacity:0;pointer-events:none;transition:opacity .25s}
 .scene.open .three-hint{opacity:0}
 .instruction{margin-top:8px}
@@ -213,13 +213,29 @@ const leather=new THREE.MeshStandardMaterial({map:leatherMap,color:0x263957,roug
 const navy=new THREE.MeshStandardMaterial({map:leatherMap,color:0x17243b,roughness:.68,metalness:.1});
 const velvet=new THREE.MeshStandardMaterial({map:velvetMap,color:0x273650,roughness:.94,metalness:.02});
 const lining=new THREE.MeshStandardMaterial({map:innerMap,color:0x26354d,roughness:.9,metalness:.03});
-const gold=new THREE.MeshStandardMaterial({color:0xd39b4e,metalness:.88,roughness:.23});
-const goldLight=new THREE.MeshStandardMaterial({color:0xf4cc83,metalness:.86,roughness:.2});
+const gold=new THREE.MeshStandardMaterial({color:0xb8c1c9,metalness:.92,roughness:.2});
+const goldLight=new THREE.MeshStandardMaterial({color:0xf1f4f6,metalness:.9,roughness:.17});
 const darkMetal=new THREE.MeshStandardMaterial({color:0x161b24,metalness:.78,roughness:.29});
 const graphite=new THREE.MeshStandardMaterial({color:0x343945,metalness:.72,roughness:.28});
 const black=new THREE.MeshStandardMaterial({color:0x090d14,metalness:.45,roughness:.36});
 const cream=new THREE.MeshStandardMaterial({color:0xd7c5a6,roughness:.88});
 const emissive=new THREE.MeshStandardMaterial({color:0xffdba0,emissive:0xffa94f,emissiveIntensity:1.5,roughness:.35});
+
+// Photo-based material pass: textures are extracted from the user's suitcase photos.
+let photoTopMaterial=null, photoBaseMaterial=null, photoLidMaterial=null;
+try{
+ const atlasText=await fetch('/assets/suitcase-atlas.b64').then(r=>{if(!r.ok)throw new Error('Texture atlas unavailable');return r.text()});
+ const atlasImage=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='data:image/webp;base64,'+atlasText.trim()});
+ const photoCrop=(sx,sy)=>{
+  const cv=document.createElement('canvas');cv.width=cv.height=1024;
+  cv.getContext('2d').drawImage(atlasImage,sx,sy,256,256,0,0,1024,1024);
+  const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=renderer.capabilities.getMaxAnisotropy();tx.wrapS=tx.wrapT=THREE.ClampToEdgeWrapping;return tx;
+ };
+ photoTopMaterial=new THREE.MeshStandardMaterial({map:photoCrop(0,0),roughness:.68,metalness:.04});
+ photoBaseMaterial=new THREE.MeshStandardMaterial({map:photoCrop(0,256),roughness:.92,metalness:.02});
+ photoLidMaterial=new THREE.MeshStandardMaterial({map:photoCrop(256,256),roughness:.9,metalness:.02});
+}catch(err){console.warn('Photo texture fallback:',err)}
+
 
 function roundedBox(w,h,d,mat,x,y,z,r=.09){
  const s=new THREE.Shape();const l=-w/2,t=-d/2;
@@ -274,6 +290,10 @@ for(const sx of [-1,1]){
 const innerFloor=box(sceneRoot,W-.22,.13,D-.22,velvet,0,1.12,0,.18);
 const floorRim=box(sceneRoot,W-.10,.075,D-.10,gold,0,1.17,0,.17);
 const floorInset=box(sceneRoot,W-.22,.035,D-.22,velvet,0,1.215,0,.14);
+if(photoBaseMaterial){
+ const photoFloor=new THREE.Mesh(new THREE.PlaneGeometry(W-.34,D-.34),photoBaseMaterial);
+ photoFloor.rotation.x=-Math.PI/2;photoFloor.position.set(0,1.238,0);sceneRoot.add(photoFloor);
+}
 box(sceneRoot,W-.30,.045,D-.30,lining,0,1.245,0,.15);
 stitchRect(sceneRoot,W-.36,D-.36,1.24,0,new THREE.MeshStandardMaterial({color:0xb98953,metalness:.35,roughness:.55}));
 
@@ -336,6 +356,10 @@ for(let x of [-2.4,-.8,.8,2.35]){
 const hingePivot=new THREE.Group();hingePivot.position.set(0,1.18,-D/2+.06);sceneRoot.add(hingePivot);
 const lid=box(hingePivot,W,.58,D,leather,0,.30,D/2-.06,.20);
 const lidTop=box(hingePivot,W-.12,.045,D-.12,navy,0,.605,D/2-.06,.18);
+if(photoTopMaterial){
+ const photoLidTop=new THREE.Mesh(new THREE.PlaneGeometry(W-.30,D-.30),photoTopMaterial);
+ photoLidTop.rotation.x=-Math.PI/2;photoLidTop.position.set(0,.632,D/2-.06);hingePivot.add(photoLidTop);
+}
 // Fine cornice in oro: quattro profili, non una placca piena.
 box(hingePivot,W-.12,.035,.075,gold,0,.625,.04,.025);
 box(hingePivot,W-.12,.035,.075,gold,0,.625,D-.16,.025);
@@ -343,6 +367,10 @@ box(hingePivot,.075,.035,D-.20,gold,-W/2+.04,.625,D/2-.06,.025);
 box(hingePivot,.075,.035,D-.20,gold,W/2-.04,.625,D/2-.06,.025);
 const lidInside=box(hingePivot,W-.20,.08,D-.20,velvet,0,-.015,D/2-.06,.18);
 const lidInsideInset=box(hingePivot,W-.38,.025,D-.38,lining,0,-.06,D/2-.06,.14);
+if(photoLidMaterial){
+ const photoLidInner=new THREE.Mesh(new THREE.PlaneGeometry(W-.42,D-.42),photoLidMaterial);
+ photoLidInner.rotation.x=Math.PI/2;photoLidInner.position.set(0,-.078,D/2-.06);hingePivot.add(photoLidInner);
+}
 stitchRect(hingePivot,W-.45,D-.45,-.04,D/2-.06,gold);
 
 // Imbottitura del coperchio, con tasca superiore e cuciture perimetrali.
