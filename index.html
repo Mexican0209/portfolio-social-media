@@ -178,84 +178,220 @@ h1{font-size:clamp(32px,5vw,58px);font-weight:450;letter-spacing:-.055em;margin:
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
-const originalPhoto = new Image();
-originalPhoto.src = "data:image/webp;base64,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";
-const ready = new Promise((resolve,reject)=>{originalPhoto.onload=resolve;originalPhoto.onerror=reject;});
-function photoTexture(sx,sy,sw,sh){
- const c=document.createElement('canvas');c.width=1024;c.height=Math.max(128,Math.round(1024*sh/sw));
- const ctx=c.getContext('2d');ctx.drawImage(originalPhoto,sx,sy,sw,sh,0,0,c.width,c.height);
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
-}
-await ready;
-const W=originalPhoto.naturalWidth,H=originalPhoto.naturalHeight;
-// Texture ricavate dalla fotografia originale: il fronte è diviso esattamente sulla cucitura della valigia.
-const x=0, width=W;
-const lidTex=photoTexture(x,H*.20,width,H*.27);
-const baseTex=photoTexture(x,H*.465,width,H*.515);
-const topTex=photoTexture(x,0,width,H*.20);
-const stage=document.getElementById('three-stage'),canvas=document.getElementById('case-canvas');
-const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+
+const stage=document.getElementById('three-stage');
+const canvas=document.getElementById('case-canvas');
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.18;
+
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(32,1,.1,100);camera.position.set(0,3.35,12.7);camera.lookAt(0,1.0,0);
-scene.add(new THREE.HemisphereLight(0xffe6c6,0x151b29,2.0));
-const key=new THREE.DirectionalLight(0xffe0b6,3.2);key.position.set(-4,8,7);scene.add(key);
-const rim=new THREE.DirectionalLight(0x9caed4,1.8);rim.position.set(5,4,-5);scene.add(rim);
-const gold=new THREE.MeshStandardMaterial({color:0xc99a55,metalness:.86,roughness:.24});
-const dark=new THREE.MeshStandardMaterial({color:0x101827,metalness:.12,roughness:.62});
-const leather=new THREE.MeshStandardMaterial({color:0x172033,metalness:.08,roughness:.76});
-const inner=new THREE.MeshStandardMaterial({color:0x292d3a,metalness:.08,roughness:.88});
-const photoFrontL=new THREE.MeshStandardMaterial({map:lidTex,roughness:.82,metalness:.04});
-const photoFrontB=new THREE.MeshStandardMaterial({map:baseTex,roughness:.82,metalness:.04});
-const topLeather=new THREE.MeshStandardMaterial({map:topTex,color:0xffffff,roughness:.85});
-const suitcase=new THREE.Group();scene.add(suitcase);
-const widthCase=7.15,depth=2.55,halfH=.78;
-const base=new THREE.Mesh(new THREE.BoxGeometry(widthCase,1.18,depth),[leather,leather,inner,dark,photoFrontB,leather]);
-base.position.y=.59;suitcase.add(base);
-const baseFloor=new THREE.Mesh(new THREE.BoxGeometry(widthCase-.18,.08,depth-.18),inner);baseFloor.position.set(0,1.19,0);suitcase.add(baseFloor);
-const pivot=new THREE.Group();pivot.position.set(0,1.18,-depth/2+.03);suitcase.add(pivot);
-const lid=new THREE.Mesh(new THREE.BoxGeometry(widthCase,.62,depth),[leather,leather,leather,dark,photoFrontL,leather]);
-lid.position.set(0,.31,depth/2-.03);pivot.add(lid);
-const lidInside=new THREE.Mesh(new THREE.BoxGeometry(widthCase-.16,.045,depth-.16),inner);lidInside.position.set(0,.02,depth/2-.03);pivot.add(lidInside);
-function addBox(parent,w,h,d,mat,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m}
-// Gli angoli, le fibbie e la maniglia sono già nella fotografia originale: non vengono duplicati in 3D.
-for(const xPos of [-1.9,1.9]){
- const hinge=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.48,24),gold);hinge.rotation.z=Math.PI/2;hinge.position.set(xPos,1.57,-1.28);suitcase.add(hinge);
+const camera=new THREE.PerspectiveCamera(29,1,.1,100);
+camera.position.set(0,5.1,15.2);
+camera.lookAt(0,1.05,0);
+
+scene.add(new THREE.HemisphereLight(0xffe6ce,0x101827,2.1));
+const key=new THREE.DirectionalLight(0xffd9a8,3.4);key.position.set(-5,9,8);scene.add(key);
+const fill=new THREE.DirectionalLight(0x9caed8,1.7);fill.position.set(6,5,-6);scene.add(fill);
+const frontLight=new THREE.PointLight(0xf3c98d,35,18,2);frontLight.position.set(0,5,7);scene.add(frontLight);
+
+function grainTexture(base,accent,seed=1){
+ const c=document.createElement('canvas');c.width=c.height=512;
+ const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);
+ let n=seed;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};
+ for(let i=0;i<24000;i++){const x=rand()*512,y=rand()*512,a=rand()*.12;g.fillStyle=rand()>.5?'rgba(255,255,255,'+a+')':'rgba(0,0,0,'+a+')';g.fillRect(x,y,rand()*2+.3,rand()*2+.3)}
+ for(let i=0;i<90;i++){g.strokeStyle=accent;g.globalAlpha=rand()*.13;g.lineWidth=rand()*1.2+.2;g.beginPath();let x=rand()*512,y=rand()*512;g.moveTo(x,y);g.bezierCurveTo(x+rand()*80,y+rand()*40,x-rand()*40,y+rand()*80,x+rand()*110,y+rand()*110);g.stroke()}
+ g.globalAlpha=1;
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
 }
-// Four recessed portfolio compartments, visible only when the lid opens.
-for(let i=0;i<4;i++){
- const slot=new THREE.Mesh(new THREE.BoxGeometry(1.55,.12,1.75),inner);slot.position.set(-2.48+i*1.65,1.67,.05);suitcase.add(slot);
- const edge=new THREE.Mesh(new THREE.BoxGeometry(1.58,.025,1.78),gold);edge.position.set(-2.48+i*1.65,1.735,.05);suitcase.add(edge);
+const leatherMap=grainTexture('#111c31',' #8b6948',3);
+const velvetMap=grainTexture('#101a2d','#4b5a76',7);
+const innerMap=grainTexture('#17243a','#8290a8',11);
+const leather=new THREE.MeshStandardMaterial({map:leatherMap,color:0x263957,roughness:.72,metalness:.08});
+const navy=new THREE.MeshStandardMaterial({map:leatherMap,color:0x17243b,roughness:.68,metalness:.1});
+const velvet=new THREE.MeshStandardMaterial({map:velvetMap,color:0x273650,roughness:.94,metalness:.02});
+const lining=new THREE.MeshStandardMaterial({map:innerMap,color:0x26354d,roughness:.9,metalness:.03});
+const gold=new THREE.MeshStandardMaterial({color:0xd39b4e,metalness:.88,roughness:.23});
+const goldLight=new THREE.MeshStandardMaterial({color:0xf4cc83,metalness:.86,roughness:.2});
+const darkMetal=new THREE.MeshStandardMaterial({color:0x161b24,metalness:.78,roughness:.29});
+const graphite=new THREE.MeshStandardMaterial({color:0x343945,metalness:.72,roughness:.28});
+const black=new THREE.MeshStandardMaterial({color:0x090d14,metalness:.45,roughness:.36});
+const cream=new THREE.MeshStandardMaterial({color:0xd7c5a6,roughness:.88});
+const emissive=new THREE.MeshStandardMaterial({color:0xffdba0,emissive:0xffa94f,emissiveIntensity:1.5,roughness:.35});
+
+function roundedBox(w,h,d,mat,x,y,z,r=.09){
+ const s=new THREE.Shape();const l=-w/2,t=-d/2;
+ s.moveTo(l+r,t);s.lineTo(l+w-r,t);s.quadraticCurveTo(l+w,t,l+w,t+r);
+ s.lineTo(l+w,t+d-r);s.quadraticCurveTo(l+w,t+d,l+w-r,t+d);
+ s.lineTo(l+r,t+d);s.quadraticCurveTo(l,t+d,l,t+d-r);
+ s.lineTo(l,t+r);s.quadraticCurveTo(l,t,l+r,t);
+ const geo=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:Math.min(r*.35,.035),bevelThickness:Math.min(r*.35,.035),curveSegments:8});
+ geo.rotateX(-Math.PI/2);geo.computeBoundingBox();const box=geo.boundingBox;
+ geo.translate(-(box.max.x+box.min.x)/2,-(box.max.y+box.min.y)/2,-(box.max.z+box.min.z)/2);
+ const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;sceneRoot.add(m);return m;
 }
-// La maniglia reale è già presente nella texture fotografica ad alta definizione.
-const shadow=new THREE.Mesh(new THREE.CircleGeometry(4.2,64),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-.05;shadow.scale.set(1.8,.55,1);scene.add(shadow);
-suitcase.rotation.y=-.055;suitcase.rotation.x=-.025;
-let targetAngle=0,opened=false;
-window.case3d={
- open(){opened=true;targetAngle=-1.78;},
- close(){opened=false;targetAngle=0;}
-};
+const sceneRoot=new THREE.Group();scene.add(sceneRoot);
+function box(parent,w,h,d,mat,x,y,z,r=.035){
+ const m=roundedBox(w,h,d,mat,x,y,z,r);if(parent!==sceneRoot){sceneRoot.remove(m);parent.add(m)}return m;
+}
+function cylinder(parent,r1,r2,len,mat,x,y,z,axis='x'){
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,24),mat);
+ if(axis==='x')m.rotation.z=Math.PI/2;else if(axis==='z')m.rotation.x=Math.PI/2;
+ m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m;
+}
+function tube(parent,pts,r,mat,closed=false){
+ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)),closed,'catmullrom',.2);
+ const m=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(32,pts.length*8),r,10,closed),mat);m.castShadow=true;parent.add(m);return m;
+}
+function labelTexture(text,sub=''){
+ const c=document.createElement('canvas');c.width=1024;c.height=256;const g=c.getContext('2d');
+ g.clearRect(0,0,c.width,c.height);g.textAlign='center';g.fillStyle='#e8c48a';g.font='46px Georgia';g.fillText(text,512,112);
+ if(sub){g.fillStyle='#c9b18b';g.font='italic 25px Georgia';g.fillText(sub,512,166)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function planeLabel(parent,text,sub,x,y,z,w,h,rotationX=-Math.PI/2){
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:labelTexture(text,sub),transparent:true,depthWrite:false}));
+ m.rotation.x=rotationX;m.position.set(x,y,z);parent.add(m);return m;
+}
+function stitchRect(parent,w,d,y,z,mat=gold){
+ const pts=[[-w/2,y,z-d/2],[w/2,y,z-d/2],[w/2,y,z+d/2],[-w/2,y,z+d/2]];
+ tube(parent,pts,.012,mat,true);
+}
+
+// Suitcase body, built as separate rounded 3D shells.
+const W=7.25,D=3.85;
+const base=box(sceneRoot,W,1.12,D,leather,0,.58,0,.22);
+const innerFloor=box(sceneRoot,W-.22,.13,D-.22,velvet,0,1.12,0,.18);
+const floorRim=box(sceneRoot,W-.10,.075,D-.10,gold,0,1.17,0,.17);
+const floorInset=box(sceneRoot,W-.22,.035,D-.22,velvet,0,1.215,0,.14);
+stitchRect(sceneRoot,W-.36,D-.36,1.24,0,new THREE.MeshStandardMaterial({color:0xb98953,metalness:.35,roughness:.55}));
+
+// Four shaped recesses and the objects that live in the main compartment.
+function recess(x,z,w,d){
+ box(sceneRoot,w,.10,d,black,x,1.255,z,.14);
+ box(sceneRoot,w-.075,.035,d-.075,lining,x,1.315,z,.12);
+}
+recess(-1.85,-.68,2.72,1.68);
+recess(1.63,-.68,2.55,1.68);
+recess(-2.28,1.02,1.88,1.02);
+recess(-.42,1.02,.58,1.02);
+recess(.62,1.02,1.42,1.02);
+recess(2.28,1.02,1.55,1.02);
+recess(0,2.12,6.65,.62);
+
+// Laptop: dark aluminium shell and subtle logo.
+box(sceneRoot,2.52,.12,1.48,graphite,-1.85,1.43,-.68,.13);
+box(sceneRoot,2.42,.025,1.38,new THREE.MeshStandardMaterial({color:0x555966,metalness:.7,roughness:.3}),-1.85,1.505,-.68,.1);
+const apple=new THREE.Mesh(new THREE.CircleGeometry(.105,40),black);apple.rotation.x=-Math.PI/2;apple.position.set(-1.85,1.525,-.68);sceneRoot.add(apple);
+
+// Portfolio folio, stitched leather and gold title.
+box(sceneRoot,2.36,.16,1.48,navy,1.62,1.43,-.68,.14);
+stitchRect(sceneRoot,2.18,1.31,1.535,-.68,gold);
+planeLabel(sceneRoot,'PORTFOLIO','SOCIAL · BRAND · CONTENT',1.62,1.54,-.68,1.9,.45);
+
+// Phone with three camera lenses.
+box(sceneRoot,1.68,.14,.78,graphite,-2.25,1.43,1.02,.12);
+box(sceneRoot,1.58,.025,.69,new THREE.MeshStandardMaterial({color:0x9b8f82,metalness:.5,roughness:.35}),-2.25,1.515,1.02,.08);
+for(const [x,z] of [[-2.85,.78],[-2.57,.78],[-2.85,1.05]]){
+ const lens=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.025,32),black);lens.position.set(x,1.54,z);sceneRoot.add(lens);
+ const glint=new THREE.Mesh(new THREE.CircleGeometry(.045,24),new THREE.MeshBasicMaterial({color:0x53677c}));glint.rotation.x=-Math.PI/2;glint.position.set(x,1.557,z);sceneRoot.add(glint);
+}
+// Small wireless receiver.
+box(sceneRoot,.46,.24,.62,black,-.98,1.46,1.02,.09);
+planeLabel(sceneRoot,'DJI','',-.98,1.585,1.02,.29,.12);
+// LED panel with individual warm diodes.
+box(sceneRoot,1.15,.22,.78,black,.05,1.46,1.02,.12);
+box(sceneRoot,1.02,.025,.65,new THREE.MeshStandardMaterial({color:0x8e806f,metalness:.18,roughness:.38}),.05,1.59,1.02,.08);
+for(let ix=0;ix<8;ix++)for(let iz=0;iz<4;iz++){
+ const led=new THREE.Mesh(new THREE.SphereGeometry(.027,10,8),emissive);led.position.set(-.37+ix*.12,1.62,.79+iz*.15);sceneRoot.add(led);
+}
+// Power bank and cable coil.
+box(sceneRoot,1.12,.2,.68,black,1.38,1.46,1.02,.12);
+for(let i=0;i<3;i++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.025,12,8),goldLight);dot.position.set(1.68+i*.1,1.57,.78);sceneRoot.add(dot)}
+const cablePts=[];for(let i=0;i<=64;i++){const a=i/64*Math.PI*2*2.15;cablePts.push([2.35+Math.cos(a)*.37,1.53,1.02+Math.sin(a)*.29])}
+tube(sceneRoot,cablePts,.045,darkMetal,false);
+box(sceneRoot,.22,.06,.16,black,2.35,1.55,.72,.05);
+
+// Tripod in the long front channel.
+for(let i=0;i<3;i++){
+ const bar=roundedBox(5.55,.095,.10,darkMetal,0,1.42,2.12+i*.12,.04);
+}
+for(let x of [-2.4,-.8,.8,2.35]){
+ box(sceneRoot,.22,.2,.19,graphite,x,1.48,2.12,.04);
+ box(sceneRoot,.12,.08,.14,gold,x,1.59,2.12,.03);
+}
+
+// Lid hinge and upper shell.
+const hingePivot=new THREE.Group();hingePivot.position.set(0,1.18,-D/2+.06);sceneRoot.add(hingePivot);
+const lid=box(hingePivot,W,.58,D,leather,0,.30,D/2-.06,.20);
+const lidTop=box(hingePivot,W-.12,.045,D-.12,navy,0,.605,D/2-.06,.18);
+const lidTopTrim=box(hingePivot,W-.04,.035,D-.04,gold,0,.62,D/2-.06,.18);
+const lidInside=box(hingePivot,W-.20,.08,D-.20,velvet,0,-.015,D/2-.06,.18);
+const lidInsideInset=box(hingePivot,W-.38,.025,D-.38,lining,0,-.06,D/2-.06,.14);
+stitchRect(hingePivot,W-.45,D-.45,-.04,D/2-.06,gold);
+
+// Two padded straps and gear mounted in the lid.
+for(const x of [-1.72,1.68]){
+ box(hingePivot,.20,.10,1.25,navy,x,-.13,D/2-.06,.06);
+ box(hingePivot,.13,.06,.16,gold,x,-.20,D/2-.06+.42,.04);
+}
+cylinder(hingePivot,.13,.13,1.65,darkMetal,-1.7,-.02,D/2-.62,'x');
+cylinder(hingePivot,.11,.11,1.15,darkMetal,-1.7,-.02,D/2-.62,'x');
+const cableTop=[];for(let i=0;i<=80;i++){const a=i/80*Math.PI*2*1.1; cableTop.push([1.62+Math.cos(a)*.52,-.04,D/2-.62+Math.sin(a)*.36])}
+tube(hingePivot,cableTop,.045,darkMetal,false);
+box(hingePivot,.16,.12,.28,gold,1.62,-.13,D/2-.62,.05);
+
+// Front gold hardware, corner caps, hinges and handle.
+for(const x of [-2.55,2.55]){
+ box(sceneRoot,.52,.16,.09,gold,x,1.0,D/2+.015,.06);
+ box(sceneRoot,.22,.38,.12,gold,x,1.22,D/2+.02,.05);
+ box(sceneRoot,.13,.24,.14,goldLight,x,1.10,D/2+.09,.05);
+ const screw=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.02,16),darkMetal);screw.rotation.x=Math.PI/2;screw.position.set(x,1.29,D/2+.105);sceneRoot.add(screw);
+}
+for(const x of [-3.45,3.45]){
+ box(sceneRoot,.22,.75,.22,gold,x,.72,D/2-.06,.07);
+ box(sceneRoot,.22,.75,.22,gold,x,.72,-D/2+.06,.07);
+}
+for(const x of [-1.05,1.05]){
+ box(sceneRoot,.42,.18,.16,gold,x,.65,D/2+.08,.06);
+}
+const handleCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(-.92,.58,D/2+.20),new THREE.Vector3(-.92,.12,D/2+.34),
+ new THREE.Vector3(-.66,-.02,D/2+.39),new THREE.Vector3(.66,-.02,D/2+.39),
+ new THREE.Vector3(.92,.12,D/2+.34),new THREE.Vector3(.92,.58,D/2+.20)
+]);
+const handle=new THREE.Mesh(new THREE.TubeGeometry(handleCurve,48,.105,16,false),navy);handle.castShadow=true;sceneRoot.add(handle);
+const handleStitch=new THREE.Mesh(new THREE.TubeGeometry(handleCurve,48,.018,8,false),gold);handleStitch.position.y=-.018;sceneRoot.add(handleStitch);
+
+// Back hinges visible between the two shells.
+for(const x of [-2.45,0,2.45]){
+ const h=new THREE.Mesh(new THREE.CylinderGeometry(.10,.10,.55,24),gold);h.rotation.z=Math.PI/2;h.position.set(x,1.18,-D/2-.02);sceneRoot.add(h);
+}
+
+// Ground shadow and a subtle floating presentation.
+const shadow=new THREE.Mesh(new THREE.CircleGeometry(4.5,64),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22}));
+shadow.rotation.x=-Math.PI/2;shadow.position.y=-.10;shadow.scale.set(1.7,.58,1);scene.add(shadow);
+sceneRoot.rotation.y=-.045;sceneRoot.rotation.x=-.015;
+
+let targetAngle=0;
+window.case3d={open(){targetAngle=-1.72;},close(){targetAngle=0;}};
 const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
 new ResizeObserver(resize).observe(stage);resize();
-const clock=new THREE.Clock();
 let scrollTarget=0;
-function updateScroll(){
- const rect=document.getElementById('scene').getBoundingClientRect();
- const range=Math.max(1,rect.height-window.innerHeight);
- scrollTarget=Math.max(0,Math.min(1,(window.innerHeight-rect.top)/range));
-}
+function updateScroll(){const rect=document.getElementById('scene').getBoundingClientRect();const range=Math.max(1,rect.height-window.innerHeight);scrollTarget=Math.max(0,Math.min(1,(window.innerHeight-rect.top)/range))}
 window.addEventListener('scroll',updateScroll,{passive:true});window.addEventListener('resize',updateScroll);updateScroll();
+const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();
- pivot.rotation.x+=(targetAngle-pivot.rotation.x)*.075;
- suitcase.position.y=Math.sin(t*1.1)*.035;
+ hingePivot.rotation.x+=(targetAngle-hingePivot.rotation.x)*.065;
+ sceneRoot.position.y=Math.sin(t*.85)*.025;
  const p=scrollTarget;
- suitcase.rotation.y+=((-.055+Math.sin(t*.32)*.012+p*.24)-suitcase.rotation.y)*.035;
- suitcase.rotation.x+=((-.025-p*.035)-suitcase.rotation.x)*.035;
- camera.position.x+=(Math.sin(p*Math.PI)*.48-camera.position.x)*.025;
- camera.position.z+=(12.7-p*1.45-camera.position.z)*.025;
- camera.position.y+=(3.35+p*.38-camera.position.y)*.025;
- camera.lookAt(0,1.0,0);
+ sceneRoot.rotation.y+=((-.045+Math.sin(t*.24)*.008+p*.18)-sceneRoot.rotation.y)*.025;
+ camera.position.x+=(Math.sin(p*Math.PI)*.25-camera.position.x)*.02;
+ camera.position.z+=(15.2-p*.5-camera.position.z)*.02;
+ camera.position.y+=(5.1+p*.22-camera.position.y)*.02;
+ camera.lookAt(0,1.05,0);
  renderer.render(scene,camera);
 }
 animate();
