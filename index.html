@@ -104,6 +104,21 @@ h1{font-size:clamp(32px,5vw,58px);font-weight:450;letter-spacing:-.055em;margin:
 }
 @media(max-width:430px){.scene{height:290px}.suitcase{height:260px}.base{height:155px}.lid{height:122px}.clasp{top:93px;transform:scale(.7)}.lid-brand{top:25px;font-size:8px}.lining-slot h3{font-size:11px}.lining-slot .slot-no{font-size:8px}.slot-count{margin-top:5px}.project-list{grid-template-columns:1fr 1fr}.project-card img{height:80px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Apple-inspired scroll experience */
+.stage{width:min(100%,1040px);min-height:175vh;position:relative}
+.scene{height:150vh;align-items:flex-start;filter:none;perspective:none}
+#three-stage{position:sticky;top:12vh;height:clamp(330px,48vw,510px);filter:drop-shadow(0 42px 45px #0009)}
+#three-stage:after{content:"";position:absolute;left:12%;right:12%;bottom:3%;height:1px;background:linear-gradient(90deg,transparent,#c99a5577,transparent);opacity:.6}
+.three-hint{transition:opacity .4s}
+.scene.open #three-stage{filter:drop-shadow(0 50px 55px #000b)}
+.scroll-cue{position:sticky;top:calc(12vh + clamp(330px,48vw,510px) + 10px);height:0;transform:translateY(12px);text-align:center;color:#b9a58b;font-size:9px;letter-spacing:.22em;text-transform:uppercase;pointer-events:none;z-index:4;opacity:.8}
+.scroll-cue span{display:inline-block;margin-left:8px;color:#e3c18d}
+.category-ribbon{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:0 auto 22px;max-width:760px;opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.scene.open~.category-ribbon{opacity:1;transform:none}
+.category-ribbon span{border:1px solid #a9824f66;background:#171923b8;border-radius:999px;padding:9px 13px;color:#e8d2b1;font-size:9px;letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(8px)}
+@media(max-width:700px){.stage{min-height:155vh}.scene{height:130vh}#three-stage{top:10vh}.scroll-cue{top:calc(10vh + 340px + 8px)}}
+@media(max-width:430px){.scene{height:120vh}#three-stage{top:9vh}.scroll-cue{top:calc(9vh + 285px + 8px)}}
+
 .scene{display:flex;animation:scene-in .9s both}@keyframes scene-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}@keyframes case-float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -7px;rotate:.35deg}}
 #three-stage{position:relative;width:min(100%,900px);height:clamp(330px,48vw,510px);margin:18px auto 0;perspective:1200px;filter:drop-shadow(0 35px 38px #0008)}
 #case-canvas{display:block;width:100%;height:100%;outline:0}
@@ -134,7 +149,9 @@ h1{font-size:clamp(32px,5vw,58px);font-weight:450;letter-spacing:-.055em;margin:
   <button class="three-latch right" id="clasp-right" aria-label="Sgancia chiusura destra"><span></span></button>
   <div class="three-hint" id="three-hint">SGANCIA LE DUE CHIUSURE</div>
  </div>
+ <div class="scroll-cue" id="scroll-cue">SCORRI PER ESPLORARE <span>↓</span></div>
 </div>
+<div class="category-ribbon" id="category-ribbon"><span>01 · Social media</span><span>02 · Brand identity</span><span>03 · Video & content</span><span>04 · Analytics</span></div>
 <div class="instruction" id="instruction">Clicca sui due ganci dorati per sganciare la valigia</div>
 <div class="case-actions" id="case-actions"><button class="pill primary" id="add-project">＋ Aggiungi progetto</button><button class="pill" id="close-case">Richiudi la valigia</button></div>
 <section class="projects" id="projects">
@@ -228,7 +245,25 @@ window.case3d={
 const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
 new ResizeObserver(resize).observe(stage);resize();
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();pivot.rotation.x+=(targetAngle-pivot.rotation.x)*.075;suitcase.position.y=Math.sin(t*1.1)*.045;suitcase.rotation.y=-.055+Math.sin(t*.45)*.025;renderer.render(scene,camera);}
+let scrollTarget=0;
+function updateScroll(){
+ const rect=document.getElementById('scene').getBoundingClientRect();
+ const range=Math.max(1,rect.height-window.innerHeight);
+ scrollTarget=Math.max(0,Math.min(1,(window.innerHeight-rect.top)/range));
+}
+window.addEventListener('scroll',updateScroll,{passive:true});window.addEventListener('resize',updateScroll);updateScroll();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();
+ pivot.rotation.x+=(targetAngle-pivot.rotation.x)*.075;
+ suitcase.position.y=Math.sin(t*1.1)*.035;
+ const p=scrollTarget;
+ suitcase.rotation.y+=((-.055+Math.sin(t*.32)*.012+p*.24)-suitcase.rotation.y)*.035;
+ suitcase.rotation.x+=((-.025-p*.035)-suitcase.rotation.x)*.035;
+ camera.position.x+=(Math.sin(p*Math.PI)*.48-camera.position.x)*.025;
+ camera.position.z+=(12.7-p*1.45-camera.position.z)*.025;
+ camera.position.y+=(3.35+p*.38-camera.position.y)*.025;
+ camera.lookAt(0,1.0,0);
+ renderer.render(scene,camera);
+}
 animate();
 </script>
 
@@ -289,7 +324,7 @@ $('project-form').addEventListener('submit',e=>{
 });
 function renderProjects(){
  $('project-total').textContent=projects.length+' '+(projects.length===1?'elemento':'elementi');
- Object.keys(categories).forEach(cat=>{$('count-'+cat).textContent=projects.filter(p=>p.category===cat).length+' progetti'});
+ // Le categorie sono mostrate nella ribbon; non richiedono contatori nascosti nel DOM.
  const list=$('project-list');list.innerHTML='';
  if(!projects.length){const empty=document.createElement('div');empty.className='empty-projects';empty.textContent='La valigia è ancora vuota. Aggiungi il tuo primo progetto per iniziare a costruire il portfolio.';list.appendChild(empty);return}
  projects.forEach(project=>{
