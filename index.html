@@ -263,9 +263,18 @@ function stitchRect(parent,w,d,y,z,mat=gold){
 // Suitcase body, built as separate rounded 3D shells.
 const W=7.25,D=3.85;
 const base=box(sceneRoot,W,1.12,D,leather,0,.58,0,.22);
+// Struttura a guscio: fascia frontale, spalle laterali e bordo superiore imbottito.
+box(sceneRoot,W-.18,.16,.12,navy,0,.17,D/2+.035,.055);
+box(sceneRoot,W-.22,.11,.10,leather,0,1.08,D/2+.025,.045);
+for(const sx of [-1,1]){
+ box(sceneRoot,.13,.82,D-.34,navy,sx*(W/2-.055),.60,0,.06);
+ box(sceneRoot,.10,.10,D-.38,gold,sx*(W/2-.06),1.08,0,.04);
+}
+// Doppio bordo interno in velluto, come nella fotografia.
 const innerFloor=box(sceneRoot,W-.22,.13,D-.22,velvet,0,1.12,0,.18);
 const floorRim=box(sceneRoot,W-.10,.075,D-.10,gold,0,1.17,0,.17);
 const floorInset=box(sceneRoot,W-.22,.035,D-.22,velvet,0,1.215,0,.14);
+box(sceneRoot,W-.30,.045,D-.30,lining,0,1.245,0,.15);
 stitchRect(sceneRoot,W-.36,D-.36,1.24,0,new THREE.MeshStandardMaterial({color:0xb98953,metalness:.35,roughness:.55}));
 
 // Four shaped recesses and the objects that live in the main compartment.
@@ -336,23 +345,43 @@ const lidInside=box(hingePivot,W-.20,.08,D-.20,velvet,0,-.015,D/2-.06,.18);
 const lidInsideInset=box(hingePivot,W-.38,.025,D-.38,lining,0,-.06,D/2-.06,.14);
 stitchRect(hingePivot,W-.45,D-.45,-.04,D/2-.06,gold);
 
-// Two padded straps and gear mounted in the lid.
-for(const x of [-1.72,1.68]){
- box(hingePivot,.20,.10,1.25,navy,x,-.13,D/2-.06,.06);
- box(hingePivot,.13,.06,.16,gold,x,-.20,D/2-.06+.42,.04);
+// Imbottitura del coperchio, con tasca superiore e cuciture perimetrali.
+box(hingePivot,W-.42,.035,.055,gold,0,-.045,.18,.025);
+box(hingePivot,W-.42,.035,.055,gold,0,-.045,D-.30,.025);
+box(hingePivot,.055,.035,D-.48,gold,-W/2+.21,-.045,D/2-.06,.025);
+box(hingePivot,.055,.035,D-.48,gold,W/2-.21,-.045,D/2-.06,.025);
+// Cinghie in pelle e minuteria dorata che bloccano gli accessori nel coperchio.
+for(const x of [-1.72,-.72]){
+ box(hingePivot,.19,.075,1.12,navy,x,-.13,D/2-.06,.055);
+ box(hingePivot,.15,.035,.19,gold,x,-.18,D/2-.06+.40,.035);
+ cylinder(hingePivot,.075,.075,.035,goldLight,x,-.205,D/2-.06+.40,'y');
 }
-cylinder(hingePivot,.13,.13,1.65,darkMetal,-1.7,-.02,D/2-.62,'x');
-cylinder(hingePivot,.11,.11,1.15,darkMetal,-1.7,-.02,D/2-.62,'x');
-const cableTop=[];for(let i=0;i<=80;i++){const a=i/80*Math.PI*2*1.1; cableTop.push([1.62+Math.cos(a)*.52,-.04,D/2-.62+Math.sin(a)*.36])}
-tube(hingePivot,cableTop,.045,darkMetal,false);
-box(hingePivot,.16,.12,.28,gold,1.62,-.13,D/2-.62,.05);
+// Supporto telescopico fotografico: corpo a sezioni e ghiere.
+for(const [x,len,rad] of [[-1.72,1.75,.12],[-1.72,1.25,.085],[-1.72,.72,.055]]){
+ cylinder(hingePivot,rad,rad,len,darkMetal,x,-.015,D/2-.62,'x');
+}
+for(const x of [-2.30,-1.15,-.88]){
+ cylinder(hingePivot,.15,.15,.12,graphite,x,-.015,D/2-.62,'x');
+ cylinder(hingePivot,.13,.13,.025,gold,x,-.015,D/2-.62,'x');
+}
+// Cavo avvolto sul lato destro, fermato da una fascetta in pelle.
+const cableTop=[];for(let i=0;i<=100;i++){const a=i/100*Math.PI*2*1.45;cableTop.push([1.62+Math.cos(a)*.49,-.035,D/2-.62+Math.sin(a)*.32])}
+tube(hingePivot,cableTop,.052,darkMetal,false);
+box(hingePivot,.17,.08,.42,navy,1.62,-.12,D/2-.62,.045);
+cylinder(hingePivot,.075,.075,.035,goldLight,1.62,-.17,D/2-.62,'y');
 
 // Front gold hardware, corner caps, hinges and handle.
-for(const x of [-2.55,2.55]){
- box(sceneRoot,.52,.16,.09,gold,x,1.0,D/2+.015,.06);
- box(sceneRoot,.22,.38,.12,gold,x,1.22,D/2+.02,.05);
- box(sceneRoot,.13,.24,.14,goldLight,x,1.10,D/2+.09,.05);
- const screw=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.02,16),darkMetal);screw.rotation.x=Math.PI/2;screw.position.set(x,1.29,D/2+.105);sceneRoot.add(screw);
+// Due chiusure frontali indipendenti, con leva realmente incernierata.
+const latchMeshes={};
+for(const [side,x] of [['left',-2.55],['right',2.55]]){
+ const clasp=new THREE.Group();clasp.position.set(x,1.05,D/2+.075);sceneRoot.add(clasp);
+ box(clasp,.54,.16,.075,gold,x*-1,0,0,.045);
+ box(clasp,.22,.20,.10,goldLight,0,-.12,.025,.045);
+ const lever=new THREE.Group();lever.position.set(0,-.16,.09);clasp.add(lever);
+ box(lever,.19,.36,.075,gold,0,-.15,.015,.045);
+ box(lever,.11,.22,.085,goldLight,0,-.15,.06,.035);
+ cylinder(lever,.055,.055,.035,darkMetal,0,-.28,.105,'z');
+ latchMeshes[side]=lever;
 }
 for(const x of [-3.45,3.45]){
  box(sceneRoot,.22,.75,.22,gold,x,.72,D/2-.06,.07);
@@ -380,7 +409,11 @@ shadow.rotation.x=-Math.PI/2;shadow.position.y=-.10;shadow.scale.set(1.7,.58,1);
 sceneRoot.rotation.y=-.045;sceneRoot.rotation.x=-.015;
 
 let targetAngle=0;
-window.case3d={open(){targetAngle=-1.72;},close(){targetAngle=0;}};
+window.case3d={
+ release(side){const lever=latchMeshes[side];if(lever)lever.rotation.x=-.72;},
+ open(){targetAngle=-1.72;},
+ close(){targetAngle=0;for(const lever of Object.values(latchMeshes))lever.rotation.x=0;}
+};
 const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
 new ResizeObserver(resize).observe(stage);resize();
 let scrollTarget=0;
@@ -414,7 +447,7 @@ function persist(){try{localStorage.setItem(storageKey,JSON.stringify(projects))
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
 function release(side){
  if(isOpen||released[side])return;
- released[side]=true;$('clasp-'+side).classList.add('released');
+ released[side]=true;$('clasp-'+side).classList.add('released');window.case3d?.release(side);
  $('instruction').textContent=released.left&&released.right?'Chiusure sganciate · apertura in corso…':'Perfetto. Ora sgancia anche l’altro gancio.';
  if(released.left&&released.right)setTimeout(openCase,320);
 }
