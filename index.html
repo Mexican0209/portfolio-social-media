@@ -189,7 +189,7 @@ renderer.toneMappingExposure=1.18;
 
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(29,1,.1,100);
-camera.position.set(0,5.1,15.2);
+camera.position.set(0,4.45,12.4);
 camera.lookAt(0,1.05,0);
 
 scene.add(new THREE.HemisphereLight(0xffe6ce,0x101827,2.1));
@@ -393,8 +393,8 @@ function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime()
  const p=scrollTarget;
  sceneRoot.rotation.y+=((-.045+Math.sin(t*.24)*.008+p*.18)-sceneRoot.rotation.y)*.025;
  camera.position.x+=(Math.sin(p*Math.PI)*.25-camera.position.x)*.02;
- camera.position.z+=(15.2-p*.5-camera.position.z)*.02;
- camera.position.y+=(5.1+p*.22-camera.position.y)*.02;
+ camera.position.z+=(12.4-p*.35-camera.position.z)*.02;
+ camera.position.y+=(4.45+p*.18-camera.position.y)*.02;
  camera.lookAt(0,1.05,0);
  renderer.render(scene,camera);
 }
