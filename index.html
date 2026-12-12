@@ -1,139 +1,245 @@
 <!doctype html>
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#11131a">
-  <title>Portfolio — Social Media Suitcase</title>
-  <style>
-    :root{--ink:#171923;--gold:#c99a55;--cream:#f1e7d8;--muted:#a9a39b;--panel:#22232b}
-    *{box-sizing:border-box}
-    body{margin:0;background:radial-gradient(ellipse at 50% 20%,#393039 0,#171820 55%,#101116 100%);color:#f7f1e9;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-    .top{display:flex;justify-content:space-between;align-items:center;padding:24px clamp(20px,5vw,72px);position:relative;z-index:2}
-    .brand{letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:#d9bd91}
-    .top small{color:#aaa;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
-    main{min-height:calc(100vh - 75px);display:grid;place-items:center;padding:10px 20px 70px}
-    .stage{width:min(100%,1000px);text-align:center}
-    h1{font-size:clamp(28px,5vw,54px);font-weight:500;letter-spacing:-.04em;margin:4px 0 10px}
-    .intro{color:#bdb7b0;font-size:14px;line-height:1.6;margin:0 auto 34px;max-width:520px}
-    .case-wrap{position:relative;width:min(100%,850px);margin:auto;perspective:1300px}
-    .closed{position:relative;cursor:pointer;transition:opacity .55s,transform .7s;transform-origin:center}
-    .closed img{width:100%;display:block;border-radius:12px;box-shadow:0 35px 75px #0009}
-    .latch{position:absolute;top:31%;width:7.3%;height:18%;border:0;background:transparent;cursor:pointer;z-index:2}
-    .latch:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:8px}
-    .latch.left{left:23%}.latch.right{right:23%}
-    .hint{margin-top:20px;color:#d5b987;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
-    .open-case{display:none;opacity:0;transform:translateY(25px) scale(.97);transition:opacity .7s,transform .7s}
-    .case-wrap.is-open .closed{opacity:0;transform:scale(.88) rotateX(-15deg);pointer-events:none;position:absolute;inset:0}
-    .case-wrap.is-open .open-case{display:block;opacity:1;transform:translateY(0) scale(1)}
-    .interior{background:linear-gradient(145deg,#292b34,#171922);border:1px solid #a87d45;border-radius:18px;padding:clamp(18px,3vw,34px);box-shadow:0 35px 80px #000a,inset 0 0 0 7px #171820;position:relative;overflow:hidden}
-    .interior:before{content:"";position:absolute;inset:12px;border:1px solid #9c794a66;border-radius:11px;pointer-events:none}
-    .inside-head{display:flex;justify-content:space-between;align-items:center;gap:15px;text-align:left;position:relative}
-    .inside-head h2{font-size:clamp(22px,3vw,32px);font-weight:500;margin:0}
-    .inside-head p{font-size:12px;color:#b8afa4;margin:6px 0 0}
-    .close-btn,.add-btn{border:1px solid #b68b53;color:#f5e6cf;background:#29251f;border-radius:999px;padding:10px 16px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-    .close-btn:hover,.add-btn:hover{background:#a77b42;color:#111}
-    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:27px;position:relative}
-    .slot{min-height:158px;text-align:left;border:1px solid #8e714c88;border-radius:12px;background:linear-gradient(145deg,#34313a,#20212a);padding:17px 15px;position:relative;transition:.2s}
-    .slot:hover{transform:translateY(-3px);border-color:#d0a365}
-    .slot .number{font-size:10px;color:#c49a62;letter-spacing:.18em}
-    .slot h3{font-size:16px;font-weight:500;margin:15px 0 7px}
-    .slot p{font-size:11px;color:#aaa39b;line-height:1.5;margin:0}
-    .slot .symbol{position:absolute;right:14px;top:13px;color:#d3ad79;font-size:19px}
-    .slot-items{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
-    .chip{font-size:10px;color:#f3dfc0;border:1px solid #9b794e;border-radius:20px;padding:4px 8px}
-    .inside-foot{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:23px;position:relative}
-    .inside-foot span{font-size:11px;color:#a9a39b}
-    .items{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;position:relative}
-    .item{border:1px solid #5b5144;background:#191a22;border-radius:10px;padding:12px;text-align:left}
-    .item strong{font-size:12px;font-weight:500}.item small{display:block;color:#a9a39b;font-size:10px;margin-top:5px}
-    .item button{float:right;border:0;background:none;color:#c9a06a;cursor:pointer}
-    .empty{color:#aaa;font-size:12px;padding:14px;border:1px dashed #6d5b44;border-radius:10px;margin-top:15px;position:relative}
-    .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#eee1cc;color:#211b14;padding:10px 16px;border-radius:30px;font-size:12px;display:none;z-index:10}
-    @media(max-width:700px){.top{padding:18px}.grid{grid-template-columns:repeat(2,1fr)}.slot{min-height:145px}.items{grid-template-columns:1fr 1fr}.inside-head{align-items:flex-start}.close-btn{padding:9px 12px}.inside-foot{align-items:flex-start;flex-direction:column}}
-    @media(max-width:420px){.grid{gap:8px}.slot{padding:13px 11px}.slot h3{font-size:14px}.items{grid-template-columns:1fr}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11131a">
+<title>Portfolio — Social Media Suitcase</title>
+<style>
+:root{--gold:#c99a55;--gold2:#f0d09a;--ink:#11141d;--cream:#f2e7d8;--muted:#aaa39b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f7f1e9;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 50% 12%,#42333a 0,#20202a 42%,#101116 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.14;background-image:radial-gradient(#fff 0.55px,transparent .55px);background-size:5px 5px;mask-image:linear-gradient(to bottom,#000,transparent 70%)}
+header{height:78px;padding:0 clamp(20px,5vw,70px);display:flex;align-items:center;justify-content:space-between;position:relative;z-index:3}
+.brand{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#dfc397}
+.header-note{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#aaa}
+main{min-height:calc(100vh - 78px);display:grid;place-items:center;padding:18px 20px 70px}
+.stage{width:min(100%,1040px);text-align:center}
+.eyebrow{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#c6a575;margin-bottom:12px}
+h1{font-size:clamp(32px,5vw,58px);font-weight:450;letter-spacing:-.055em;margin:0 0 12px}
+.intro{max-width:530px;margin:0 auto;color:#bdb6af;font-size:14px;line-height:1.7}
+.scene{width:min(100%,850px);height:440px;margin:30px auto 0;perspective:1500px;position:relative;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 38px 35px #0008)}
+.suitcase{position:relative;width:min(100%,760px);height:390px;transform-style:preserve-3d}
+.base{position:absolute;left:0;right:0;bottom:0;height:224px;border-radius:12px 12px 24px 24px;background:linear-gradient(180deg,#1d2432 0%,#101521 30%,#202636 100%);border:2px solid #8e704c;box-shadow:inset 0 0 0 7px #0b1019,inset 0 12px 22px #ffffff08;overflow:visible}
+.base:before{content:"";position:absolute;inset:10px 12px;border:1px solid #b38a5a66;border-radius:7px 7px 15px 15px;pointer-events:none}
+.base:after{content:"";position:absolute;left:0;right:0;bottom:12px;height:2px;background:repeating-linear-gradient(90deg,#d0a978 0 5px,transparent 5px 11px);opacity:.7}
+.interior-lining{position:absolute;inset:12px 14px 18px;border-radius:7px 7px 15px 15px;background:repeating-linear-gradient(135deg,#252b38 0 3px,#202633 3px 6px);border:1px solid #9a794d;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:18px;opacity:0;transition:opacity .35s .35s;overflow:hidden}
+.case-open .interior-lining{opacity:1}
+.lining-slot{border:1px solid #b18b5c88;border-radius:9px;background:linear-gradient(145deg,#333644,#171c28);padding:14px 10px;text-align:left;min-width:0;box-shadow:inset 0 0 18px #0005}
+.lining-slot .slot-no{font-size:9px;color:#d4ad76;letter-spacing:.15em}
+.lining-slot .slot-icon{font-size:24px;color:#d6b17c;margin:12px 0 8px}
+.lining-slot h3{font-size:13px;font-weight:500;margin:0 0 5px}
+.lining-slot p{font-size:10px;line-height:1.45;color:#aaa6a2;margin:0}
+.slot-count{font-size:9px;color:#d7b783;margin-top:12px}
+.lid{position:absolute;left:0;right:0;top:0;height:188px;z-index:4;transform-origin:50% 100%;transform:rotateX(0deg) translateZ(8px);transform-style:preserve-3d;transition:transform 1.25s cubic-bezier(.2,.75,.18,1);border-radius:16px 16px 7px 7px;background:linear-gradient(180deg,#222a39 0%,#151c2a 100%);border:2px solid #9c7a50;box-shadow:inset 0 0 0 7px #0c111b,inset 0 14px 25px #ffffff08}
+.lid:before{content:"";position:absolute;inset:12px 13px 10px;border:1px solid #b48b5a77;border-radius:7px 7px 3px 3px;background:repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 4px)}
+.lid:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#d6b17b 0 6px,transparent 6px 12px);opacity:.8}
+.lid-face{position:absolute;left:0;right:0;bottom:-1px;height:80px;transform:translateZ(1px);background:linear-gradient(180deg,#1d2534,#111724);border-top:1px solid #c09a67;border-radius:0 0 5px 5px}
+.lid-brand{position:absolute;top:38px;left:0;right:0;text-align:center;color:#c9a36e;font-size:10px;letter-spacing:.35em;text-transform:uppercase;opacity:.8}
+.corner{position:absolute;width:30px;height:46px;top:-2px;border:2px solid #bd9561;border-radius:13px 13px 5px 5px;background:linear-gradient(90deg,#8b653d,#e0bd85,#9c7547);z-index:2}
+.corner.left{left:10px}.corner.right{right:10px}
+.hinge{position:absolute;bottom:-7px;width:62px;height:17px;border-radius:5px;background:linear-gradient(180deg,#e1c18b,#8d6338);border:1px solid #79552f;z-index:2}
+.hinge.left{left:20%}.hinge.right{right:20%}
+.clasp{position:absolute;top:145px;width:58px;height:78px;z-index:8;border:0;background:transparent;cursor:pointer;padding:0;transform-origin:50% 9px;transition:transform .35s}
+.clasp.left{left:24%}.clasp.right{right:24%}
+.clasp-plate{position:absolute;top:0;left:4px;width:50px;height:22px;border-radius:6px;background:linear-gradient(135deg,#f0d29a,#9b6c37 50%,#e6c18a);border:1px solid #78532d;box-shadow:0 2px 4px #0008}
+.clasp-hook{position:absolute;top:14px;left:16px;width:26px;height:54px;border-radius:5px 5px 12px 12px;border:3px solid #b8894d;background:linear-gradient(90deg,#8a5d31,#f1d29a 48%,#986a3d);box-shadow:0 3px 5px #0008}
+.clasp-hook:after{content:"";position:absolute;left:4px;right:4px;bottom:6px;height:17px;border:2px solid #79532e;border-radius:3px 3px 8px 8px}
+.clasp.unlatched{transform:rotateX(45deg) translateY(-9px) rotateZ(-8deg)}
+.clasp:focus-visible{outline:2px solid white;outline-offset:5px;border-radius:8px}
+.handle{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);width:170px;height:52px;border:12px solid #111722;border-top:0;border-radius:0 0 48px 48px;z-index:6;filter:drop-shadow(0 4px 2px #0008)}
+.handle:after{content:"";position:absolute;inset:-1px 1px 1px;border:2px solid #9b784e;border-top:0;border-radius:0 0 40px 40px}
+.case-open .lid{transform:rotateX(112deg) translateZ(8px)}
+.case-open .clasp{pointer-events:none;opacity:0;transition:opacity .2s}
+.case-open .clasp-plate,.case-open .clasp-hook{opacity:0}
+.case-open .handle{opacity:1}
+.case-open .lid{z-index:1}
+.case-open .base{z-index:2}
+.lid-inner{position:absolute;inset:8px 10px 5px;background:linear-gradient(145deg,#34313a,#1a1e2b);border:1px solid #a17d51;border-radius:8px;transform:rotateY(180deg) translateZ(-1px);backface-visibility:hidden}
+.lid-inner:after{content:"";position:absolute;inset:12px;border:1px solid #c09b6c55;border-radius:5px}
+.scene-shadow{position:absolute;bottom:-18px;left:9%;right:9%;height:28px;background:#0008;filter:blur(16px);border-radius:50%}
+.instruction{margin:20px auto 0;color:#d8b986;font-size:10px;letter-spacing:.2em;text-transform:uppercase;min-height:15px}
+.case-actions{display:none;justify-content:center;gap:10px;margin-top:28px;position:relative;z-index:5}
+.case-open~.case-actions{display:flex}
+.pill{border:1px solid #a9824f;background:#25232a;color:#f2e4cf;border-radius:999px;padding:11px 17px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:.2s}
+.pill.primary{background:#c59a60;color:#1b1712;border-color:#e0bb83}
+.pill:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.projects{width:min(100%,850px);margin:32px auto 0;text-align:left;display:none}
+.case-open~.projects{display:block}
+.projects-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:12px}
+.projects-head h2{font-size:17px;font-weight:500;margin:0}
+.projects-head span{font-size:10px;color:#aaa}
+.project-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.project-card{border:1px solid #766044;background:linear-gradient(145deg,#292a33,#191b24);border-radius:10px;padding:13px;cursor:pointer;min-width:0;transition:.2s}
+.project-card:hover{transform:translateY(-3px);border-color:#d0a365}
+.project-card img{width:100%;height:110px;object-fit:cover;border-radius:6px;margin-bottom:10px;background:#10131a}
+.project-card strong{display:block;font-size:12px;font-weight:500;overflow-wrap:anywhere}
+.project-card small{display:block;color:#b4a99b;font-size:10px;margin-top:5px}
+.empty-projects{border:1px dashed #806744;border-radius:10px;padding:20px;color:#b7afa5;font-size:12px;text-align:center;grid-column:1/-1}
+.modal-backdrop{position:fixed;inset:0;background:#08090dcc;backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal-backdrop.show{display:flex}
+.modal{width:min(100%,500px);max-height:90vh;overflow:auto;background:linear-gradient(145deg,#292b34,#171922);border:1px solid #a87d45;border-radius:16px;padding:24px;box-shadow:0 25px 80px #000b}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-head h2{font-size:20px;font-weight:500;margin:0}
+.icon-close{border:0;background:none;color:#e8d5b9;font-size:24px;cursor:pointer}
+.field{display:block;margin:13px 0}
+.field span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#d4b17e;margin-bottom:7px}
+.field input,.field textarea,.field select{width:100%;border:1px solid #65543f;background:#11141d;color:#f7f1e9;border-radius:8px;padding:11px 12px;font:inherit;font-size:13px;outline:none}
+.field textarea{min-height:82px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#d4ad75}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.detail-image{width:100%;max-height:230px;object-fit:cover;border-radius:9px;margin:0 0 15px}
+.detail-meta{color:#d6b27b;font-size:10px;letter-spacing:.15em;text-transform:uppercase}
+.detail-copy{color:#c4bcb2;font-size:13px;line-height:1.7}
+.detail-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.detail-links a{color:#f1d09a;font-size:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#eee1cc;color:#211b14;padding:10px 16px;border-radius:30px;font-size:12px;display:none;z-index:30}
+.toast.show{display:block}
+@media(max-width:700px){
+ header{height:64px}.header-note{display:none}main{padding-top:26px}
+ .scene{height:350px;margin-top:22px}.suitcase{height:315px;width:100%}
+ .base{height:190px}.lid{height:150px}.clasp{top:116px;transform:scale(.85);transform-origin:top center}
+ .interior-lining{grid-template-columns:repeat(2,1fr);padding:12px;gap:7px}.lining-slot{padding:9px}.lining-slot .slot-icon{margin:5px 0}.lining-slot p{display:none}
+ .handle{width:130px;height:43px}.project-list{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:430px){.scene{height:290px}.suitcase{height:260px}.base{height:155px}.lid{height:122px}.clasp{top:93px;transform:scale(.7)}.lid-brand{top:25px;font-size:8px}.lining-slot h3{font-size:11px}.lining-slot .slot-no{font-size:8px}.slot-count{margin-top:5px}.project-list{grid-template-columns:1fr 1fr}.project-card img{height:80px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-  <header class="top">
-    <div class="brand">Portfolio / Social media</div>
-    <small>Creative work · 2026</small>
-  </header>
-  <main>
-    <section class="stage">
-      <h1>Le idee prendono forma.</h1>
-      <p class="intro">Un portfolio da esplorare, proprio come una valigia: ogni scomparto custodisce un progetto, un'abilità o una storia da raccontare.</p>
-      <div class="case-wrap" id="case">
-        <div class="closed" aria-label="Valigia chiusa">
-          <img src="assets/valigia-chiusa.svg" alt="Valigia in pelle blu notte con chiusure dorate">
-          <button class="latch left" aria-label="Apri la valigia" title="Apri la valigia"></button>
-          <button class="latch right" aria-label="Apri la valigia" title="Apri la valigia"></button>
-        </div>
-        <section class="open-case" aria-label="Contenuto della valigia">
-          <div class="interior">
-            <div class="inside-head">
-              <div><h2>Dentro la valigia</h2><p>Ogni oggetto racconta una parte del mio lavoro.</p></div>
-              <button class="close-btn" id="close">Chiudi ✕</button>
-            </div>
-            <div class="grid" id="slots">
-              <article class="slot" data-category="social"><span class="number">01 / SOCIAL</span><span class="symbol">◎</span><h3>Social media</h3><p>Strategia, gestione profili e calendari editoriali.</p><div class="slot-items" id="chips-social"></div></article>
-              <article class="slot" data-category="branding"><span class="number">02 / BRAND</span><span class="symbol">✳</span><h3>Brand identity</h3><p>Loghi, visual identity e materiali grafici.</p><div class="slot-items" id="chips-branding"></div></article>
-              <article class="slot" data-category="video"><span class="number">03 / VIDEO</span><span class="symbol">▷</span><h3>Video & content</h3><p>Reel, TikTok, montaggio e storytelling.</p><div class="slot-items" id="chips-video"></div></article>
-              <article class="slot" data-category="analytics"><span class="number">04 / DATA</span><span class="symbol">⌁</span><h3>Risultati</h3><p>Insights, report e crescita dei progetti.</p><div class="slot-items" id="chips-analytics"></div></article>
-            </div>
-            <div class="inside-foot">
-              <span id="count">0 oggetti nella valigia</span>
-              <button class="add-btn" id="add">＋ Aggiungi un oggetto</button>
-            </div>
-            <div id="items"></div>
-          </div>
-        </section>
-      </div>
-      <div class="hint" id="hint">Clicca su uno dei due ganci per aprire</div>
-    </section>
-  </main>
-  <div class="toast" id="toast"></div>
+<header><div class="brand">Portfolio / Social media</div><div class="header-note">Creative work · 2026</div></header>
+<main>
+<section class="stage">
+<div class="eyebrow">A personal creative archive</div>
+<h1>Le idee prendono forma.</h1>
+<p class="intro">Ogni progetto ha il suo posto. Sgancia la valigia e scopri cosa contiene.</p>
+<div class="scene" id="scene">
+<div class="scene-shadow"></div>
+<div class="suitcase" id="suitcase">
+<div class="base">
+<div class="interior-lining">
+<div class="lining-slot"><div class="slot-no">01 / SOCIAL</div><div class="slot-icon">◎</div><h3>Social media</h3><p>Strategia, gestione profili e calendari editoriali.</p><div class="slot-count" id="count-social">0 progetti</div></div>
+<div class="lining-slot"><div class="slot-no">02 / BRAND</div><div class="slot-icon">✳</div><h3>Brand identity</h3><p>Loghi, visual identity e materiali grafici.</p><div class="slot-count" id="count-branding">0 progetti</div></div>
+<div class="lining-slot"><div class="slot-no">03 / CONTENT</div><div class="slot-icon">▷</div><h3>Video & content</h3><p>Reel, TikTok, montaggio e storytelling.</p><div class="slot-count" id="count-video">0 progetti</div></div>
+<div class="lining-slot"><div class="slot-no">04 / DATA</div><div class="slot-icon">⌁</div><h3>Risultati</h3><p>Insights, report e crescita dei progetti.</p><div class="slot-count" id="count-analytics">0 progetti</div></div>
+</div>
+<div class="handle"></div>
+</div>
+<div class="lid" id="lid">
+<div class="corner left"></div><div class="corner right"></div><div class="lid-brand">The creative collection</div><div class="lid-face"></div><div class="lid-inner"></div>
+<div class="hinge left"></div><div class="hinge right"></div>
+</div>
+<button class="clasp left" id="clasp-left" aria-label="Sgancia chiusura sinistra"><span class="clasp-plate"></span><span class="clasp-hook"></span></button>
+<button class="clasp right" id="clasp-right" aria-label="Sgancia chiusura destra"><span class="clasp-plate"></span><span class="clasp-hook"></span></button>
+</div>
+</div>
+<div class="instruction" id="instruction">Clicca sui due ganci dorati per sganciare la valigia</div>
+<div class="case-actions" id="case-actions"><button class="pill primary" id="add-project">＋ Aggiungi progetto</button><button class="pill" id="close-case">Richiudi la valigia</button></div>
+<section class="projects" id="projects">
+<div class="projects-head"><h2>Gli oggetti nella valigia</h2><span id="project-total">0 elementi</span></div>
+<div class="project-list" id="project-list"></div>
+</section>
+</section>
+</main>
+<div class="modal-backdrop" id="editor-backdrop">
+<form class="modal" id="project-form">
+<div class="modal-head"><h2 id="editor-title">Aggiungi un progetto</h2><button class="icon-close" type="button" data-close="editor-backdrop">×</button></div>
+<label class="field"><span>Nome progetto *</span><input id="project-name" required maxlength="70" placeholder="Es. Tutto Tranne Glutine"></label>
+<label class="field"><span>Scomparto</span><select id="project-category"><option value="social">Social media</option><option value="branding">Brand identity</option><option value="video">Video & content</option><option value="analytics">Risultati & analytics</option></select></label>
+<label class="field"><span>Descrizione</span><textarea id="project-description" maxlength="500" placeholder="Racconta brevemente il progetto, il tuo ruolo e il risultato..."></textarea></label>
+<label class="field"><span>Immagine (URL)</span><input id="project-image" type="url" placeholder="https://..."></label>
+<label class="field"><span>Link al progetto (facoltativo)</span><input id="project-link" type="url" placeholder="https://..."></label>
+<div class="form-actions"><button class="pill" type="button" data-close="editor-backdrop">Annulla</button><button class="pill primary" type="submit">Salva nella valigia</button></div>
+</form>
+</div>
+<div class="modal-backdrop" id="detail-backdrop">
+<div class="modal"><div class="modal-head"><h2 id="detail-title">Progetto</h2><button class="icon-close" type="button" data-close="detail-backdrop">×</button></div><div id="detail-content"></div></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
 <script>
-  const caseEl=document.getElementById('case'), hint=document.getElementById('hint');
-  const storageKey='social-portfolio-suitcase-items-v1';
-  let items=[];
-  try{items=JSON.parse(localStorage.getItem(storageKey)||'[]')}catch(e){items=[]}
-  function openCase(){caseEl.classList.add('is-open');hint.textContent='La valigia è aperta: esplora gli scomparti';render()}
-  function closeCase(){caseEl.classList.remove('is-open');hint.textContent='Clicca su uno dei due ganci per aprire'}
-  document.querySelectorAll('.latch').forEach(b=>b.addEventListener('click',openCase));
-  document.getElementById('close').addEventListener('click',closeCase);
-  const names={social:'Social media',branding:'Brand identity',video:'Video & content',analytics:'Risultati'};
-  function save(){localStorage.setItem(storageKey,JSON.stringify(items));render()}
-  function render(){
-    const list=document.getElementById('items');list.innerHTML='';
-    document.getElementById('count').textContent=items.length+' '+(items.length===1?'oggetto':'oggetti')+' nella valigia';
-    Object.keys(names).forEach(cat=>{
-      const target=document.getElementById('chips-'+cat);
-      target.innerHTML='';
-      items.filter(x=>x.category===cat).forEach(x=>{const c=document.createElement('span');c.className='chip';c.textContent=x.name;target.appendChild(c)});
-    });
-    if(!items.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Qui compariranno i tuoi progetti. Aggiungi il primo oggetto alla valigia.';list.appendChild(empty);return}
-    const wrap=document.createElement('div');wrap.className='items';
-    items.forEach((x,i)=>{
-      const card=document.createElement('div');card.className='item';
-      const title=document.createElement('strong');title.textContent=x.name;
-      const del=document.createElement('button');del.textContent='×';del.title='Rimuovi';del.setAttribute('aria-label','Rimuovi '+x.name);del.addEventListener('click',()=>{items.splice(i,1);save()});
-      const desc=document.createElement('small');desc.textContent=names[x.category]+' · '+(x.description||'Nessuna descrizione');
-      card.append(del,title,desc);wrap.appendChild(card);
-    });
-    list.appendChild(wrap);
-  }
-  document.getElementById('add').addEventListener('click',()=>{
-    const name=prompt('Nome del progetto o oggetto (es. Campagna Instagram)');
-    if(!name||!name.trim())return;
-    const category=prompt('Scomparto: social, branding, video oppure analytics','social');
-    const cat=(category||'social').trim().toLowerCase();
-    if(!names[cat]){showToast('Scomparto non riconosciuto. Riprova.');return}
-    const description=prompt('Breve descrizione (facoltativa)')||'';
-    items.push({name:name.trim(),category:cat,description:description.trim()});save();showToast('Oggetto aggiunto alla valigia');
-  });
-  function showToast(message){const t=document.getElementById('toast');t.textContent=message;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
-  render();
+const $=id=>document.getElementById(id);
+const storageKey='social-portfolio-suitcase-projects-v2';
+const categories={social:'Social media',branding:'Brand identity',video:'Video & content',analytics:'Risultati & analytics'};
+let projects=[];
+let editingId=null;
+let released={left:false,right:false};
+let isOpen=false;
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(saved))projects=saved}catch(e){}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(projects))}catch(e){toast('Spazio di archiviazione esaurito: usa immagini più leggere o link esterni.')}}
+function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
+function release(side){
+ if(isOpen||released[side])return;
+ released[side]=true;
+ $('clasp-'+side).classList.add('unlatched');
+ $('instruction').textContent=released.left&&released.right?'Chiusure sganciate · apertura in corso…':'Perfetto. Ora sgancia anche l’altro gancio.';
+ if(released.left&&released.right){setTimeout(openCase,320)}
+}
+$('clasp-left').addEventListener('click',()=>release('left'));
+$('clasp-right').addEventListener('click',()=>release('right'));
+function openCase(){
+ isOpen=true;$('suitcase').classList.add('case-open');
+ $('instruction').textContent='La valigia è aperta · scegli uno scomparto e aggiungi i tuoi lavori';
+ $('case-actions').style.display='flex';$('projects').style.display='block';renderProjects();
+}
+function closeCase(){
+ isOpen=false;released={left:false,right:false};
+ $('suitcase').classList.remove('case-open');
+ $('clasp-left').classList.remove('unlatched');$('clasp-right').classList.remove('unlatched');
+ $('instruction').textContent='Clicca sui due ganci dorati per sganciare la valigia';
+ $('case-actions').style.display='none';$('projects').style.display='none';
+}
+$('close-case').addEventListener('click',closeCase);
+$('add-project').addEventListener('click',()=>openEditor());
+function openEditor(project){
+ editingId=project?project.id:null;
+ $('editor-title').textContent=project?'Modifica progetto':'Aggiungi un progetto';
+ $('project-name').value=project?.name||'';
+ $('project-category').value=project?.category||'social';
+ $('project-description').value=project?.description||'';
+ $('project-image').value=project?.image||'';
+ $('project-link').value=project?.link||'';
+ $('editor-backdrop').classList.add('show');
+ setTimeout(()=>$('project-name').focus(),80);
+}
+function closeModal(id){$(id).classList.remove('show')}
+document.querySelectorAll('[data-close]').forEach(btn=>btn.addEventListener('click',()=>closeModal(btn.dataset.close)));
+document.querySelectorAll('.modal-backdrop').forEach(back=>back.addEventListener('click',e=>{if(e.target===back)back.classList.remove('show')}));
+$('project-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('project-name').value.trim();if(!name)return;
+ const data={id:editingId||('p'+Date.now()+Math.random().toString(16).slice(2,6)),name,category:$('project-category').value,description:$('project-description').value.trim(),image:$('project-image').value.trim(),link:$('project-link').value.trim()};
+ if(editingId){projects=projects.map(p=>p.id===editingId?data:p)}else{projects.unshift(data)}
+ persist();closeModal('editor-backdrop');renderProjects();toast(editingId?'Progetto aggiornato':'Progetto aggiunto alla valigia');
+});
+function renderProjects(){
+ $('project-total').textContent=projects.length+' '+(projects.length===1?'elemento':'elementi');
+ Object.keys(categories).forEach(cat=>{$('count-'+cat).textContent=projects.filter(p=>p.category===cat).length+' progetti'});
+ const list=$('project-list');list.innerHTML='';
+ if(!projects.length){const empty=document.createElement('div');empty.className='empty-projects';empty.textContent='La valigia è ancora vuota. Aggiungi il tuo primo progetto per iniziare a costruire il portfolio.';list.appendChild(empty);return}
+ projects.forEach(project=>{
+  const card=document.createElement('article');card.className='project-card';card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Apri '+project.name);
+  if(project.image){const img=document.createElement('img');img.src=project.image;img.alt='Anteprima '+project.name;img.loading='lazy';img.onerror=()=>img.remove();card.appendChild(img)}
+  const title=document.createElement('strong');title.textContent=project.name;
+  const meta=document.createElement('small');meta.textContent=categories[project.category]||'Progetto';
+  card.append(title,meta);card.addEventListener('click',()=>showDetail(project.id));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetail(project.id)}});
+  list.appendChild(card);
+ });
+}
+function showDetail(id){
+ const p=projects.find(x=>x.id===id);if(!p)return;
+ $('detail-title').textContent=p.name;const content=$('detail-content');content.innerHTML='';
+ if(p.image){const img=document.createElement('img');img.className='detail-image';img.src=p.image;img.alt=p.name;content.appendChild(img)}
+ const meta=document.createElement('div');meta.className='detail-meta';meta.textContent=categories[p.category]||'Progetto';content.appendChild(meta);
+ const desc=document.createElement('p');desc.className='detail-copy';desc.textContent=p.description||'Nessuna descrizione inserita.';content.appendChild(desc);
+ const links=document.createElement('div');links.className='detail-links';
+ if(p.link){const a=document.createElement('a');a.href=p.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Apri il progetto ↗';links.appendChild(a)}
+ content.appendChild(links);
+ const actions=document.createElement('div');actions.className='form-actions';
+ const edit=document.createElement('button');edit.type='button';edit.className='pill';edit.textContent='Modifica';edit.addEventListener('click',()=>{closeModal('detail-backdrop');openEditor(p)});
+ const remove=document.createElement('button');remove.type='button';remove.className='pill';remove.textContent='Elimina';remove.addEventListener('click',()=>{if(confirm('Vuoi eliminare questo progetto?')){projects=projects.filter(x=>x.id!==id);persist();closeModal('detail-backdrop');renderProjects();toast('Progetto eliminato')}});
+ actions.append(edit,remove);content.appendChild(actions);$('detail-backdrop').classList.add('show');
+}
+renderProjects();
 </script>
 </body>
 </html>
