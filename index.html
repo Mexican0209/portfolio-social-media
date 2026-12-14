@@ -188,6 +188,15 @@ h1{font-size:clamp(32px,5vw,58px);font-weight:450;letter-spacing:-.055em;margin:
  </div>
 </section>
 </main>
+<footer class="site-footer" aria-label="Informazioni legali">
+ <span>© <span id="footer-year">2026</span> Portfolio · Tutti i diritti riservati</span>
+ <nav aria-label="Link legali"><a href="/privacy.html">Privacy Policy</a><a href="/cookie.html">Cookie Policy</a></nav>
+</footer>
+<style>
+.site-footer{width:min(100% - 40px,850px);margin:0 auto 28px;padding:18px 0;border-top:1px solid #8e765866;display:flex;justify-content:space-between;align-items:center;gap:14px;color:#99938c;font-size:10px;letter-spacing:.04em}.site-footer nav{display:flex;gap:18px;flex-wrap:wrap}.site-footer a{color:#d8b783;text-decoration:none}.site-footer a:hover{text-decoration:underline}@media(max-width:560px){.site-footer{align-items:flex-start;flex-direction:column}.site-footer nav{gap:14px}}
+</style>
+<script>document.getElementById('footer-year').textContent=new Date().getFullYear()</script>
+
 <div class="modal-backdrop" id="editor-backdrop">
 <form class="modal" id="project-form">
 <div class="modal-head"><h2 id="editor-title">Aggiungi un progetto</h2><button class="icon-close" type="button" data-close="editor-backdrop">×</button></div>
